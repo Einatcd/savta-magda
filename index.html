@@ -12,10 +12,11 @@ const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
 const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,decode(cipher));
 try{sessionStorage.setItem(storageKey,btoa(String.fromCharCode(...raw)))}catch(e){}
 const page=new TextDecoder().decode(plain);const hash=location.hash;
+if(document.readyState!=='complete')await new Promise(resolve=>window.addEventListener('load',resolve,{once:true}));
 document.open();document.write(page);document.close();
-const logout=document.createElement('button');logout.textContent='התנתקות';logout.style.cssText='display:block;margin:0 0 16px auto;padding:8px 14px;border:1px solid #c9aaa0;border-radius:8px;background:#fff;color:#754b45;cursor:pointer;font:inherit';logout.addEventListener('click',()=>{forget();location.replace(location.pathname+location.search)});document.body.prepend(logout);
+const logout=document.createElement('button');logout.textContent='התנתקות';logout.style.cssText='display:block;width:auto;margin:0 0 16px auto;padding:8px 14px;border:1px solid #c9aaa0;border-radius:8px;background:#fff;color:#754b45;cursor:pointer;font:inherit';logout.addEventListener('click',()=>{forget();history.replaceState(null,'',location.pathname+location.search);location.reload()});document.body.prepend(logout);
 if(hash){try{document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView()}catch(e){}}
 }catch(err){console.error('Unlock failed:',err);forget();statusEl.textContent=saved?'יש להזין שוב את הסיסמה.':'לא ניתן לפתוח את המזכרת. בדקו את הסיסמה ונסו שוב.';}finally{go.disabled=false;}}
 form.addEventListener('submit',e=>{e.preventDefault();unlock(null)});
-try{const saved=sessionStorage.getItem(storageKey);if(saved)unlock(saved)}catch(e){}
+window.addEventListener('load',()=>{try{const saved=sessionStorage.getItem(storageKey);if(saved)unlock(saved)}catch(e){}},{once:true});
 </script></body></html>
